@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}Categories - FinTrace{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="bi bi-tags"></i> Categories</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Income Categories</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group" id="income-categories">
+                        <li class="list-group-item text-muted">Loading...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Expense Categories</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group" id="expense-categories">
+                        <li class="list-group-item text-muted">Loading...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+    const data = await fetchCategories();
+    if (data.success && data.data) {
+        const income = data.data.filter(c => c.category_type === 'income');
+        const expense = data.data.filter(c => c.category_type === 'expense');
+        
+        document.getElementById('income-categories').innerHTML = income.length ? 
+            income.map(c => `<li class="list-group-item">${c.category_name}</li>`).join('') :
+            '<li class="list-group-item text-muted">No income categories</li>';
+            
+        document.getElementById('expense-categories').innerHTML = expense.length ?
+            expense.map(c => `<li class="list-group-item">${c.category_name}</li>`).join('') :
+            '<li class="list-group-item text-muted">No expense categories</li>';
+    }
+});
+</script>
+{% endblock %}

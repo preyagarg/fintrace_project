@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard - FinTrace{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Balance</h6>
+                    <h3 class="card-title" id="total-balance">Loading...</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Income</h6>
+                    <h3 class="card-title" id="total-income">Loading...</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Expenses</h6>
+                    <h3 class="card-title" id="total-expense">Loading...</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3">Account Summaries</h4>
+    <div class="row" id="accounts-summary">
+        <div class="col-12">
+            <div class="text-muted">Loading accounts...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+    const accountsData = await fetchAccounts();
+    if (accountsData.success && accountsData.data) {
+        let totalBalance = 0;
+        let accountsHtml = '';
+        accountsData.data.forEach(account => {
+            totalBalance += parseFloat(account.balance);
+            accountsHtml += `
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle text-muted">${account.account_name}</h6>
+                            <h5 class="card-title">$${parseFloat(account.balance).toFixed(2)}</h5>
+                            <p class="card-text small text-muted">${account.full_name}</p>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('total-balance').textContent = '$' + totalBalance.toFixed(2);
+        document.getElementById('accounts-summary').innerHTML = accountsHtml;
+        
+        if (accountsData.data.length > 0) {
+            const firstAccountId = accountsData.data[0].account_id;
+            const incomeData = await getTotalByType(firstAccountId, 'credit');
+            const expenseData = await getTotalByType(firstAccountId, 'debit');
+            if (incomeData.success) document.getElementById('total-income').textContent = '$' + parseFloat(incomeData.total).toFixed(2);
+            if (expenseData.success) document.getElementById('total-expense').textContent = '$' + parseFloat(expenseData.total).toFixed(2);
+        }
+    }
+});
+</script>
+{% endblock %}
