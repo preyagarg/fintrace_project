@@ -1,40 +1,60 @@
 {% extends "layout.html" %}
 {% block title %}Dashboard - FinTrace{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i> Dashboard{% endblock %}
 {% block content %}
 <div class="container-fluid">
-    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
-    
-    <div class="row mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-4">
-            <div class="card text-white bg-primary">
+            <div class="card" style="border-left: 4px solid #1a73e8;">
                 <div class="card-body">
-                    <h6 class="card-subtitle mb-2">Total Balance</h6>
-                    <h3 class="card-title" id="total-balance">Loading...</h3>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Balance</h6>
+                            <h3 class="card-title mb-0" id="total-balance">Loading...</h3>
+                        </div>
+                        <div style="font-size: 2rem; color: #1a73e8;"><i class="bi bi-wallet2"></i></div>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card text-white bg-success">
+            <div class="card" style="border-left: 4px solid #198754;">
                 <div class="card-body">
-                    <h6 class="card-subtitle mb-2">Total Income</h6>
-                    <h3 class="card-title" id="total-income">Loading...</h3>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Income</h6>
+                            <h3 class="card-title mb-0 text-success" id="total-income">Loading...</h3>
+                        </div>
+                        <div style="font-size: 2rem; color: #198754;"><i class="bi bi-graph-up-arrow"></i></div>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card text-white bg-danger">
+            <div class="card" style="border-left: 4px solid #dc3545;">
                 <div class="card-body">
-                    <h6 class="card-subtitle mb-2">Total Expenses</h6>
-                    <h3 class="card-title" id="total-expense">Loading...</h3>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Expenses</h6>
+                            <h3 class="card-title mb-0 text-danger" id="total-expense">Loading...</h3>
+                        </div>
+                        <div style="font-size: 2rem; color: #dc3545;"><i class="bi bi-graph-down-arrow"></i></div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <h4 class="mb-3">Account Summaries</h4>
-    <div class="row" id="accounts-summary">
-        <div class="col-12">
-            <div class="text-muted">Loading accounts...</div>
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-bank2 me-2"></i> Your Accounts</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3" id="accounts-summary">
+                <div class="col-12 text-center py-4">
+                    <div class="text-muted">Loading accounts...</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -43,34 +63,66 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', async function() {
+    const user = getUser();
+    
+    // Fetch accounts (now user-specific)
     const accountsData = await fetchAccounts();
-    if (accountsData.success && accountsData.data) {
+    
+    if (accountsData.success && accountsData.data && accountsData.data.length > 0) {
         let totalBalance = 0;
         let accountsHtml = '';
+        
         accountsData.data.forEach(account => {
             totalBalance += parseFloat(account.balance);
             accountsHtml += `
                 <div class="col-md-4 mb-3">
-                    <div class="card">
+                    <div class="card h-100">
                         <div class="card-body">
-                            <h6 class="card-subtitle text-muted">${account.account_name}</h6>
-                            <h5 class="card-title">$${parseFloat(account.balance).toFixed(2)}</h5>
-                            <p class="card-text small text-muted">${account.full_name}</p>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-subtitle text-muted">${account.account_name}</h6>
+                                <i class="bi bi-bank2 text-primary"></i>
+                            </div>
+                            <h4 class="card-title mb-3">$${parseFloat(account.balance).toFixed(2)}</h4>
+                            ${user && user.role === 'admin' ? `<p class="card-text small text-muted"><i class="bi bi-person me-1"></i>${account.full_name || 'N/A'}</p>` : ''}
+                            <button class="btn btn-sm btn-outline-primary mt-2" onclick="viewAccountDetails(${account.account_id})">
+                                <i class="bi bi-eye me-1"></i> View Details
+                            </button>
                         </div>
                     </div>
                 </div>`;
         });
+        
         document.getElementById('total-balance').textContent = '$' + totalBalance.toFixed(2);
         document.getElementById('accounts-summary').innerHTML = accountsHtml;
         
-        if (accountsData.data.length > 0) {
-            const firstAccountId = accountsData.data[0].account_id;
-            const incomeData = await getTotalByType(firstAccountId, 'credit');
-            const expenseData = await getTotalByType(firstAccountId, 'debit');
-            if (incomeData.success) document.getElementById('total-income').textContent = '$' + parseFloat(incomeData.total).toFixed(2);
-            if (expenseData.success) document.getElementById('total-expense').textContent = '$' + parseFloat(expenseData.total).toFixed(2);
+        // Calculate totals from all user accounts
+        let totalIncome = 0;
+        let totalExpense = 0;
+        
+        for (const account of accountsData.data) {
+            const incomeData = await getTotalByType(account.account_id, 'credit');
+            const expenseData = await getTotalByType(account.account_id, 'debit');
+            if (incomeData.success) totalIncome += parseFloat(incomeData.total || 0);
+            if (expenseData.success) totalExpense += parseFloat(expenseData.total || 0);
         }
+        
+        document.getElementById('total-income').textContent = '$' + totalIncome.toFixed(2);
+        document.getElementById('total-expense').textContent = '$' + totalExpense.toFixed(2);
+        
+    } else {
+        document.getElementById('total-balance').textContent = '$0.00';
+        document.getElementById('total-income').textContent = '$0.00';
+        document.getElementById('total-expense').textContent = '$0.00';
+        document.getElementById('accounts-summary').innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-bank2" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">No accounts found. Contact admin to create an account.</p>
+            </div>`;
     }
 });
+
+function viewAccountDetails(accountId) {
+    window.location.href = '/accounts-page';
+}
 </script>
 {% endblock %}

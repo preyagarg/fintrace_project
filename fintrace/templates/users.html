@@ -1,30 +1,28 @@
 {% extends "layout.html" %}
 {% block title %}Users - FinTrace{% endblock %}
+{% block page_title %}<i class="bi bi-people me-2"></i> Users{% endblock %}
 {% block content %}
 <div class="container-fluid">
-    <h2 class="mb-4"><i class="bi bi-people"></i> Users</h2>
-    
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">User List</h5>
+            <h5 class="mb-0">User Management</h5>
             <button class="btn btn-sm btn-outline-secondary" onclick="loadUsers()">
-                <i class="bi bi-arrow-clockwise"></i> Refresh
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
             </button>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover" id="users-table">
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Full Name</th>
+                            <th>Name</th>
                             <th>Email</th>
                             <th>Role</th>
-                            <th>Created</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="users-body">
-                        <tr><td colspan="5" class="text-muted">Loading...</td></tr>
+                        <tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -43,16 +41,32 @@ async function loadUsers() {
     if (data.success && data.data && data.data.length > 0) {
         tbody.innerHTML = data.data.map(u => `
             <tr>
-                <td>${u.user_id}</td>
-                <td>${u.full_name}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-person-circle me-2 ${u.role === 'admin' ? 'text-primary' : 'text-muted'}"></i>
+                        <div>
+                            <div class="fw-semibold">${u.full_name}</div>
+                            <small class="text-muted">ID: ${u.user_id}</small>
+                        </div>
+                    </div>
+                </td>
                 <td>${u.email || '-'}</td>
                 <td><span class="badge bg-${u.role === 'admin' ? 'primary' : 'secondary'}">${u.role}</span></td>
-                <td>${u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="viewUser(${u.user_id})">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </td>
             </tr>
         `).join('');
     } else {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-muted">No users found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-5 text-muted">No users found</td></tr>';
     }
+}
+
+function viewUser(userId) {
+    // Future: Implement user details view
+    alert('User details view coming soon!');
 }
 </script>
 {% endblock %}

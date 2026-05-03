@@ -7,40 +7,53 @@
 ## Project
 
 - **Name:** FinTrace (Personal Finance Tracker)
-- **Current Phase:** 1 COMPLETED
+- **Current Phase:** 2 COMPLETED
 
 ## Phase History
 
 | Phase | Name | Status |
 |-------|------|--------|
-| 1 | Frontend Boilerplate | ✓ Complete (2 plans executed) |
+| 1 | Frontend Boilerplate | ✓ Complete |
+| 2 | Authentication Login | ✓ Complete (2 plans executed) |
 
-## Phase 1 Summary
+## Phase 2 Summary
 
 **Completed Plans:**
-- 01-01: Base template (layout.html + main.js)
-- 01-02: 6 page templates + Flask routes
+- 02-01: Backend auth routes (app.py + SQL)
+- 02-02: Frontend login page + layout updates
 
-**Files Created:**
-- `fintrace/templates/layout.html`
-- `fintrace/templates/dashboard.html`
-- `fintrace/templates/transactions.html`
-- `fintrace/templates/accounts.html`
-- `fintrace/templates/categories.html`
-- `fintrace/templates/audit.html`
-- `fintrace/templates/users.html`
-- `fintrace/static/js/main.js`
+**Files Created/Modified:**
+- `fintrace/app.py` — Updated with auth imports, routes, helpers
+- `fintrace/templates/login.html` — Created
+- `fintrace/templates/layout.html` — Updated with user section
+- `fintrace/static/js/main.js` — Updated with auth functions
+- `fintrace/auth_setup.sql` — Created
 
-**Flask Routes Added:**
-- `/accounts-page`
-- `/categories-page`
-- `/users-page`
+## To Enable Login
 
-## Next Step
+1. **Run SQL in MySQL Workbench:**
+   ```sql
+   ALTER TABLE Users ADD COLUMN password_hash VARCHAR(255);
+   UPDATE Users SET password_hash = 'scrypt:32768:8:1$...';
+   ```
 
-Run the Flask app: `cd fintrace && python app.py`
+2. **Start Flask:**
+   ```bash
+   cd fintrace && python app.py
+   ```
 
-Then visit http://localhost:5000
+3. **Visit:** http://localhost:5000/login
+
+4. **Login credentials:**
+   - Email: `rahul@gmail.com` (admin)
+   - Password: `password123`
 
 ---
-*STATE.md updated after Phase 1 execution complete*
+
+## Next Available
+
+- `/gsd-progress` — See all phases
+- `/gsd-plan-phase 3` — Plan next phase
+
+---
+*STATE.md updated after Phase 2 execution complete*

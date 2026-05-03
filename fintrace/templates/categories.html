@@ -1,31 +1,30 @@
 {% extends "layout.html" %}
 {% block title %}Categories - FinTrace{% endblock %}
+{% block page_title %}<i class="bi bi-tags me-2"></i> Categories{% endblock %}
 {% block content %}
 <div class="container-fluid">
-    <h2 class="mb-4"><i class="bi bi-tags"></i> Categories</h2>
-    
-    <div class="row mb-4">
+    <div class="row g-4">
         <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Income Categories</h5>
+            <div class="card h-100">
+                <div class="card-header" style="border-left: 4px solid #198754;">
+                    <h5 class="mb-0"><i class="bi bi-arrow-up-circle me-2 text-success"></i>Income Categories</h5>
                 </div>
                 <div class="card-body">
-                    <ul class="list-group" id="income-categories">
-                        <li class="list-group-item text-muted">Loading...</li>
-                    </ul>
+                    <div id="income-categories">
+                        <div class="text-center py-3 text-muted">Loading...</div>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-danger text-white">
-                    <h5 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Expense Categories</h5>
+            <div class="card h-100">
+                <div class="card-header" style="border-left: 4px solid #dc3545;">
+                    <h5 class="mb-0"><i class="bi bi-arrow-down-circle me-2 text-danger"></i>Expense Categories</h5>
                 </div>
                 <div class="card-body">
-                    <ul class="list-group" id="expense-categories">
-                        <li class="list-group-item text-muted">Loading...</li>
-                    </ul>
+                    <div id="expense-categories">
+                        <div class="text-center py-3 text-muted">Loading...</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -42,12 +41,22 @@ document.addEventListener('DOMContentLoaded', async function() {
         const expense = data.data.filter(c => c.category_type === 'expense');
         
         document.getElementById('income-categories').innerHTML = income.length ? 
-            income.map(c => `<li class="list-group-item">${c.category_name}</li>`).join('') :
-            '<li class="list-group-item text-muted">No income categories</li>';
+            income.map(c => `
+                <div class="d-flex align-items-center p-2 border-bottom">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <span>${c.category_name}</span>
+                </div>
+            `).join('') :
+            '<div class="text-center py-4 text-muted">No income categories found</div>';
             
         document.getElementById('expense-categories').innerHTML = expense.length ?
-            expense.map(c => `<li class="list-group-item">${c.category_name}</li>`).join('') :
-            '<li class="list-group-item text-muted">No expense categories</li>';
+            expense.map(c => `
+                <div class="d-flex align-items-center p-2 border-bottom">
+                    <i class="bi bi-x-circle text-danger me-2"></i>
+                    <span>${c.category_name}</span>
+                </div>
+            `).join('') :
+            '<div class="text-center py-4 text-muted">No expense categories found</div>';
     }
 });
 </script>

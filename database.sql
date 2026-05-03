@@ -81,12 +81,24 @@ CREATE TABLE IF NOT EXISTS Transactions (
 USE fintrace;
 
 CREATE TABLE IF NOT EXISTS Audit_Log (
-    log_id          INT AUTO_INCREMENT PRIMARY KEY,
-    table_name      VARCHAR(50) NOT NULL,
-    action_type     ENUM('INSERT', 'UPDATE', 'DELETE') NOT NULL,
-    record_id       INT,
-    changed_by      VARCHAR(100),
-    old_value       TEXT,
-    new_value       TEXT,
-    action_time     DATETIME DEFAULT CURRENT_TIMESTAMP
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    table_name VARCHAR(50) NOT NULL,
+    action_type ENUM('INSERT', 'UPDATE', 'DELETE') NOT NULL,
+    record_id INT,
+    changed_by VARCHAR(100),
+    old_value TEXT,
+    new_value TEXT,
+    action_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+
+USE fintrace;
+
+CREATE TABLE IF NOT EXISTS Delete_Requests (
+    request_id   INT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT NOT NULL,
+    reason       TEXT,
+    status       ENUM('pending','approved','rejected') DEFAULT 'pending',
+    requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
