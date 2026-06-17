@@ -484,6 +484,25 @@ def get_accounts():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@app.route('/api/accounts/all', methods=['GET'])
+@require_auth
+def get_all_accounts():
+    """Returns all accounts for transfer destination selection"""
+    try:
+        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+        cursor.execute("""
+            SELECT a.account_id, a.account_name, u.full_name as user_name
+            FROM Accounts a
+            JOIN Users u ON a.user_id = u.user_id
+            ORDER BY u.full_name, a.account_name
+        """)
+        rows = cursor.fetchall()
+        cursor.close()
+        return jsonify({'success': True, 'data': rows})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/categories', methods=['GET'])
 @require_auth
 def get_categories():

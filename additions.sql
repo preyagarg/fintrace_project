@@ -186,6 +186,7 @@ DELIMITER ;
 DELIMITER //
 
 -- PROCEDURE 1: TransferFunds (ACID compliant)
+DROP PROCEDURE IF EXISTS TransferFunds;
 CREATE PROCEDURE TransferFunds(
     IN p_from_account   INT,
     IN p_to_account     INT,
@@ -243,6 +244,16 @@ BEGIN
     -- Log successful transfer
     INSERT INTO Transfers (from_account_id, to_account_id, amount, description, status)
     VALUES (p_from_account, p_to_account, p_amount, p_description, 'success');
+    
+    -- Flag high-value transfers (>= ₹1,00,000) for admin review
+    IF p_amount >= 100000 THEN
+        INSERT INTO Notifications (user_id, message, type)
+        SELECT user_id, 
+               CONCAT('High-value transfer #', LAST_INSERT_ID(), ': ₹', FORMAT(p_amount, 2), 
+                      ' from account #', p_from_account, ' to #', p_to_account, ' requires manual review.') AS message,
+               'high_value' AS type
+        FROM Users WHERE role = 'admin';
+    END IF;
 
     COMMIT;
 END //

@@ -1,128 +1,394 @@
 {% extends "layout.html" %}
-{% block title %}Dashboard - FinTrace{% endblock %}
-{% block page_title %}<i class="bi bi-speedometer2 me-2"></i> Dashboard{% endblock %}
+{% block title %}Admin Dashboard - FinTrace{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.stat-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    border: none;
+    height: 100%;
+}
+.stat-card .label {
+    opacity: 0.7;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.stat-card .value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin: 0;
+}
+.stat-card .icon {
+    font-size: 2.8rem;
+    opacity: 0.25;
+}
+.filter-bar { background:#fff; border-radius:12px;
+              padding:16px 20px; margin-bottom:20px;
+              box-shadow:0 1px 4px rgba(0,0,0,0.07); }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid">
-    <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="card" style="border-left: 4px solid #1a73e8;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-subtitle mb-2 text-muted">Total Balance</h6>
-                            <h3 class="card-title mb-0" id="total-balance">Loading...</h3>
-                        </div>
-                        <div style="font-size: 2rem; color: #1a73e8;"><i class="bi bi-wallet2"></i></div>
-                    </div>
+
+    <!-- ── STAT CARDS ── -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Total Users</div>
+                    <div class="value" id="stat-users">…</div>
                 </div>
+                <i class="bi bi-people icon" style="color:#00d4ff"></i>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card" style="border-left: 4px solid #198754;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-subtitle mb-2 text-muted">Total Income</h6>
-                            <h3 class="card-title mb-0 text-success" id="total-income">Loading...</h3>
-                        </div>
-                        <div style="font-size: 2rem; color: #198754;"><i class="bi bi-graph-up-arrow"></i></div>
-                    </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Transactions</div>
+                    <div class="value" id="stat-transactions">…</div>
                 </div>
+                <i class="bi bi-list-ul icon" style="color:#38ef7d"></i>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card" style="border-left: 4px solid #dc3545;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-subtitle mb-2 text-muted">Total Expenses</h6>
-                            <h3 class="card-title mb-0 text-danger" id="total-expense">Loading...</h3>
-                        </div>
-                        <div style="font-size: 2rem; color: #dc3545;"><i class="bi bi-graph-down-arrow"></i></div>
-                    </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">System Balance</div>
+                    <div class="value" id="stat-balance">…</div>
                 </div>
+                <i class="bi bi-wallet2 icon" style="color:#8e54e9"></i>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Audit Events</div>
+                    <div class="value" id="stat-audit">…</div>
+                </div>
+                <i class="bi bi-shield-check icon" style="color:#ffc107"></i>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Flagged</div>
+                    <div class="value text-danger" id="stat-flagged">…</div>
+                </div>
+                <i class="bi bi-flag icon" style="color:#ff6b6b"></i>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Delete Requests</div>
+                    <div class="value text-warning" id="stat-delreq">…</div>
+                </div>
+                <i class="bi bi-trash icon" style="color:#ffa500"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── ALL USERS TABLE ── -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-people me-2"></i>All Users</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadUsers()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Account</th>
+                            <th>Balance</th>
+                            <th>Last Login</th>
+                            <th>Txns</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <tr><td colspan="8" class="text-center py-4 text-muted">Loading…</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
+    <!-- ── RECENT TRANSACTIONS with FILTERS ── -->
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0"><i class="bi bi-bank2 me-2"></i> Your Accounts</h5>
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
         </div>
-        <div class="card-body">
-            <div class="row g-3" id="accounts-summary">
-                <div class="col-12 text-center py-4">
-                    <div class="text-muted">Loading accounts...</div>
+
+        <!-- Filter bar -->
+        <div class="px-3 pt-3">
+            <div class="filter-bar">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Filter by User</label>
+                        <select class="form-select form-select-sm" id="filterUser"
+                                onchange="applyFilters()">
+                            <option value="">All Users</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Type</label>
+                        <select class="form-select form-select-sm" id="filterType"
+                                onchange="applyFilters()">
+                            <option value="">All Types</option>
+                            <option value="credit">Credit</option>
+                            <option value="debit">Debit</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Search</label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="filterSearch"
+                               placeholder="Search description or category…"
+                               oninput="applyFilters()">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary w-100"
+                                onclick="clearFilters()">
+                            <i class="bi bi-x-circle me-1"></i>Clear
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Account</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tx-tbody">
+                        <tr><td colspan="9" class="text-center py-4 text-muted">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-</div>
+
+</div><!-- /container -->
 {% endblock %}
 
 {% block extra_js %}
 <script>
-document.addEventListener('DOMContentLoaded', async function() {
+let allTransactions = [];
+
+/* ── helpers ── */
+function fmt(n) {
+    return '₹' + parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:2});
+}
+function fmtDate(d) {
+    return new Date(d).toLocaleDateString('en-IN',
+           {day:'2-digit',month:'short',year:'numeric'});
+}
+
+/* ── boot ── */
+document.addEventListener('DOMContentLoaded', async () => {
     const user = getUser();
-    
-    // Fetch accounts (now user-specific)
-    const accountsData = await fetchAccounts();
-    
-    if (accountsData.success && accountsData.data && accountsData.data.length > 0) {
-        let totalBalance = 0;
-        let accountsHtml = '';
-        
-        accountsData.data.forEach(account => {
-            totalBalance += parseFloat(account.balance);
-            accountsHtml += `
-                <div class="col-md-4 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="card-subtitle text-muted">${account.account_name}</h6>
-                                <i class="bi bi-bank2 text-primary"></i>
-                            </div>
-                            <h4 class="card-title mb-3">$${parseFloat(account.balance).toFixed(2)}</h4>
-                            ${user && user.role === 'admin' ? `<p class="card-text small text-muted"><i class="bi bi-person me-1"></i>${account.full_name || 'N/A'}</p>` : ''}
-                            <button class="btn btn-sm btn-outline-primary mt-2" onclick="viewAccountDetails(${account.account_id})">
-                                <i class="bi bi-eye me-1"></i> View Details
-                            </button>
-                        </div>
-                    </div>
-                </div>`;
-        });
-        
-        document.getElementById('total-balance').textContent = '$' + totalBalance.toFixed(2);
-        document.getElementById('accounts-summary').innerHTML = accountsHtml;
-        
-        // Calculate totals from all user accounts
-        let totalIncome = 0;
-        let totalExpense = 0;
-        
-        for (const account of accountsData.data) {
-            const incomeData = await getTotalByType(account.account_id, 'credit');
-            const expenseData = await getTotalByType(account.account_id, 'debit');
-            if (incomeData.success) totalIncome += parseFloat(incomeData.total || 0);
-            if (expenseData.success) totalExpense += parseFloat(expenseData.total || 0);
-        }
-        
-        document.getElementById('total-income').textContent = '$' + totalIncome.toFixed(2);
-        document.getElementById('total-expense').textContent = '$' + totalExpense.toFixed(2);
-        
-    } else {
-        document.getElementById('total-balance').textContent = '$0.00';
-        document.getElementById('total-income').textContent = '$0.00';
-        document.getElementById('total-expense').textContent = '$0.00';
-        document.getElementById('accounts-summary').innerHTML = `
-            <div class="col-12 text-center py-5">
-                <i class="bi bi-bank2" style="font-size: 3rem; color: #ccc;"></i>
-                <p class="text-muted mt-3">No accounts found. Contact admin to create an account.</p>
-            </div>`;
+    if (!user || user.role !== 'admin') {
+        window.location.href = '/user-dashboard'; return;
     }
+    await loadStats();
+    await loadUsers();
+    await loadTransactions();
 });
 
-function viewAccountDetails(accountId) {
-    window.location.href = '/accounts-page';
+/* ── stat cards ── */
+async function loadStats() {
+    const user = getUser();
+    const res  = await fetch(`/api/dashboard/${user.id}/admin`).then(r=>r.json());
+    if (!res.success) return;
+    const d = res.data;
+    document.getElementById('stat-users').textContent        = d.total_users;
+    document.getElementById('stat-transactions').textContent = d.total_transactions;
+    document.getElementById('stat-balance').textContent      = fmt(d.total_system_balance);
+    document.getElementById('stat-audit').textContent        = d.total_audit_events;
+    document.getElementById('stat-flagged').textContent      = d.total_flagged;
+    document.getElementById('stat-delreq').textContent       = d.pending_delete_requests ?? 0;
+}
+
+/* ── users table ── */
+async function loadUsers() {
+    const res  = await fetch('/api/admin/users-summary').then(r=>r.json());
+    const tbody = document.getElementById('users-tbody');
+    if (!res.success || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No users</td></tr>';
+        return;
+    }
+
+    const currentUser = getUser();
+
+    tbody.innerHTML = res.data.map(u => {
+        const isSelf  = u.user_id == currentUser.id;
+        const isAdmin = u.role   === 'admin';
+
+        const deleteBtn = isAdmin
+            ? `<span class="badge bg-secondary">Protected</span>`
+            : `<button class="btn btn-sm btn-danger ms-1"
+                       onclick="deleteUser(${u.user_id},'${u.full_name}')"
+                       title="Force delete this user">
+                 <i class="bi bi-trash"></i>
+               </button>`;
+
+        const viewBtn = `<button class="btn btn-sm btn-outline-primary"
+                                 onclick="filterByUser('${u.full_name}')"
+                                 title="View transactions">
+                           <i class="bi bi-eye"></i>
+                         </button>`;
+
+        return `
+        <tr>
+          <td><span class="fw-semibold">${u.full_name}</span></td>
+          <td class="small text-muted">${u.email}</td>
+          <td><span class="badge bg-${isAdmin?'primary':'secondary'}">${u.role}</span></td>
+          <td>${u.account_name}</td>
+          <td class="fw-semibold ${parseFloat(u.balance)>=1000?'text-success':'text-danger'}">
+              ${fmt(u.balance)}
+          </td>
+          <td class="small">${u.last_login
+              ? fmtDate(u.last_login) : 'Never'}</td>
+          <td><span class="badge bg-light text-dark">${u.transaction_count||0}</span></td>
+          <td class="d-flex gap-1">${viewBtn}${deleteBtn}</td>
+        </tr>`;
+    }).join('');
+}
+
+/* ── transactions table ── */
+async function loadTransactions() {
+    const res = await fetch('/api/transactions').then(r=>r.json());
+    if (!res.success) return;
+    allTransactions = res.data || [];
+
+    /* populate user filter dropdown */
+    const users   = [...new Set(allTransactions.map(t=>t.user_name))].sort();
+    const userSel = document.getElementById('filterUser');
+    userSel.innerHTML = '<option value="">All Users</option>'
+        + users.map(u=>`<option value="${u}">${u}</option>`).join('');
+
+    renderTx(allTransactions);
+}
+
+function renderTx(list) {
+    const tbody = document.getElementById('tx-tbody');
+    if (!list.length) {
+        tbody.innerHTML =
+            '<tr><td colspan="9" class="text-center py-4 text-muted">No transactions found</td></tr>';
+        return;
+    }
+    tbody.innerHTML = list.map(t => `
+        <tr>
+          <td class="text-muted">#${t.transaction_id}</td>
+          <td><span class="fw-semibold">${t.user_name}</span></td>
+          <td class="small">${t.account_name}</td>
+          <td><span class="badge bg-light text-dark">${t.category_name}</span></td>
+          <td class="fw-semibold ${t.transaction_type==='credit'?'text-success':'text-danger'}">
+              ${t.transaction_type==='credit'?'+':'-'}${fmt(t.amount)}
+          </td>
+          <td><span class="badge bg-${t.transaction_type==='credit'?'success':'danger'}">
+              ${t.transaction_type}</span></td>
+          <td class="text-muted small">${t.description||'—'}</td>
+          <td class="small">${fmtDate(t.transaction_date)}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger"
+                    onclick="deleteTx(${t.transaction_id})"
+                    title="Delete transaction">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+}
+
+/* ── filters ── */
+function applyFilters() {
+    const user   = document.getElementById('filterUser').value;
+    const type   = document.getElementById('filterType').value;
+    const search = document.getElementById('filterSearch').value.toLowerCase();
+
+    const filtered = allTransactions.filter(t => {
+        const matchUser   = !user   || t.user_name          === user;
+        const matchType   = !type   || t.transaction_type   === type;
+        const matchSearch = !search ||
+            (t.description  || '').toLowerCase().includes(search) ||
+            (t.category_name|| '').toLowerCase().includes(search);
+        return matchUser && matchType && matchSearch;
+    });
+    renderTx(filtered);
+}
+
+function clearFilters() {
+    document.getElementById('filterUser').value   = '';
+    document.getElementById('filterType').value   = '';
+    document.getElementById('filterSearch').value = '';
+    renderTx(allTransactions);
+}
+
+function filterByUser(name) {
+    document.getElementById('filterUser').value = name;
+    applyFilters();
+    document.getElementById('tx-tbody').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── delete actions ── */
+async function deleteUser(userId, name) {
+    if (!confirm(`Delete user "${name}"?\n\nThis will permanently remove their account and ALL transactions. This cannot be undone.`)) return;
+    const res = await fetch(`/api/admin/delete-user/${userId}`,
+                            {method:'DELETE'}).then(r=>r.json());
+    if (res.success) {
+        alert('User deleted successfully.');
+        await loadUsers();
+        await loadTransactions();
+        await loadStats();
+    } else {
+        alert('Error: ' + res.error);
+    }
+}
+
+async function deleteTx(id) {
+    if (!confirm(`Delete transaction #${id}?\nThis action will be recorded in the audit log.`)) return;
+    const res = await fetch(`/api/delete-transaction/${id}`,
+                            {method:'DELETE'}).then(r=>r.json());
+    if (res.success) {
+        allTransactions = allTransactions.filter(t=>t.transaction_id!==id);
+        applyFilters();
+        await loadStats();
+    } else {
+        alert('Error: ' + res.error);
+    }
 }
 </script>
 {% endblock %}

@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const user = getUser();
     if (!user) return;
 
-    // Load accounts
+    // Load user's accounts for from-account dropdown
     const accountsData = await fetchAccounts();
     if (accountsData.success && accountsData.data) {
         // Set from account (user's account)
@@ -99,15 +99,21 @@ document.addEventListener('DOMContentLoaded', async function() {
             userAccountId = userAccount.account_id;
             fromSelect.innerHTML = `<option value="${userAccount.account_id}">${userAccount.account_name} (Balance: ₹${parseFloat(userAccount.balance).toLocaleString('en-IN', {minimumFractionDigits: 2})})</option>`;
         }
+    }
 
+    // Load all accounts for to-account dropdown (transfer destinations)
+    const allAccountsData = await fetchAllAccounts();
+    if (allAccountsData.success && allAccountsData.data) {
         // Populate to account dropdown (exclude user's account)
         const toSelect = document.getElementById('to-account');
-        const otherAccounts = accountsData.data.filter(a => a.account_id != user.account_id);
+        const otherAccounts = allAccountsData.data.filter(a => a.account_id != user.account_id);
         if (otherAccounts.length > 0) {
             toSelect.innerHTML = '<option value="">Select Destination Account</option>';
             otherAccounts.forEach(a => {
                 toSelect.innerHTML += `<option value="${a.account_id}">${a.account_name} (${a.user_name || 'N/A'})</option>`;
             });
+        } else {
+            toSelect.innerHTML = '<option value="">No other accounts available</option>';
         }
     }
 

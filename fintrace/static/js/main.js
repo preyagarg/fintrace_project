@@ -42,6 +42,11 @@ async function fetchAccounts() {
     return await fetchAPI('/api/accounts');
 }
 
+// Fetch all accounts in system (for transfer destination selection)
+async function fetchAllAccounts() {
+    return await fetchAPI('/api/accounts/all');
+}
+
 // Fetch categories
 async function fetchCategories() {
     return await fetchAPI('/api/categories');
